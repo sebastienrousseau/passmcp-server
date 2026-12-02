@@ -23,6 +23,11 @@ here with nothing in it is the version rule working.
   instead of an answer that assumed capabilities the client never
   declared. A connection that opened with `initialize` is on a handshake
   revision and is unaffected.
+- **Every 2026-07-28 result carries `resultType` and the server's
+  identity.** Results to a 2026-07-28 request now include
+  `"resultType": "complete"`, which the revision requires, and
+  `io.modelcontextprotocol/serverInfo` in `_meta`, which it recommends.
+  Results on a handshake revision are unchanged.
 
 ## [0.0.10] — 2026-11-13
 

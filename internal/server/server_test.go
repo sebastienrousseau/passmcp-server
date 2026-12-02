@@ -345,3 +345,28 @@ func TestStatelessMetaRequired(t *testing.T) {
 		t.Errorf("unknown method: %v", got["5"])
 	}
 }
+
+// Every 2026-07-28 result says what kind of result it is, and names the
+// server in its _meta.
+func TestStatelessResultEnvelope(t *testing.T) {
+	s := &Server{Version: "0.0.5", Runner: &fakeRunner{version: "passmcp 0.0.5"}}
+	got := exchange(t, s,
+		`{"jsonrpc":"2.0","id":1,"method":"server/discover","params":{"_meta":`+statelessMeta+`}}`,
+		`{"jsonrpc":"2.0","id":2,"method":"tools/list","params":{"_meta":`+statelessMeta+`}}`,
+		`{"jsonrpc":"2.0","id":3,"method":"ping","params":{"_meta":`+statelessMeta+`}}`,
+		call("passmcp_version", map[string]any{}),
+	)
+	for _, id := range []string{"1", "2", "3", "7"} {
+		r, _ := got[id]["result"].(map[string]any)
+		if r["resultType"] != "complete" {
+			t.Errorf("id %s: resultType = %v", id, r["resultType"])
+		}
+		meta, _ := r["_meta"].(map[string]any)
+		if info, _ := meta[metaServerInfo].(map[string]any); info["name"] != "passmcp-server" || info["version"] != "0.0.5" {
+			t.Errorf("id %s: _meta = %v", id, r["_meta"])
+		}
+	}
+	if _, isErr, st := resultOf(t, got["7"]); isErr || st["passmcp"] != "passmcp 0.0.5" {
+		t.Errorf("the tool result changed: %v", got["7"])
+	}
+}

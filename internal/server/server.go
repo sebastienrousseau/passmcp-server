@@ -128,7 +128,8 @@ func (s *Server) handle(ctx context.Context, line []byte) {
 	if len(req.ID) == 0 {
 		return // a notification; none needs an answer
 	}
-	if rerr := s.checkMeta(req); rerr != nil {
+	stateless, rerr := s.checkMeta(req)
+	if rerr != nil {
 		s.send(response{JSONRPC: "2.0", ID: req.ID, Error: rerr})
 		return
 	}
@@ -136,6 +137,9 @@ func (s *Server) handle(ctx context.Context, line []byte) {
 	if rerr != nil {
 		s.send(response{JSONRPC: "2.0", ID: req.ID, Error: rerr})
 		return
+	}
+	if stateless {
+		result = s.complete(result)
 	}
 	s.send(response{JSONRPC: "2.0", ID: req.ID, Result: result})
 }
@@ -145,23 +149,48 @@ func (s *Server) handle(ctx context.Context, line []byte) {
 // and answering it would assume capabilities the client never declared.
 // initialize, and a request without a protocol version on a connection
 // that opened with initialize, are on a handshake revision and carry none.
-func (s *Server) checkMeta(req request) *rpcError {
+// It reports whether the request is on 2026-07-28.
+func (s *Server) checkMeta(req request) (bool, *rpcError) {
 	if req.Method == "initialize" {
-		return nil
+		return false, nil
 	}
 	var p struct {
 		Meta map[string]json.RawMessage `json:"_meta"`
 	}
 	_ = json.Unmarshal(req.Params, &p)
 	if _, ok := p.Meta[metaProtocolVersion]; s.handshook && !ok {
-		return nil
+		return false, nil
 	}
 	for _, key := range []string{metaProtocolVersion, metaClientCapabilities} {
 		if v, ok := p.Meta[key]; !ok || string(v) == "null" {
-			return &rpcError{codeInvalidParams, "params._meta has no " + key + ", which every " + StatelessVersion + " request carries"}
+			return false, &rpcError{codeInvalidParams, "params._meta has no " + key + ", which every " + StatelessVersion + " request carries"}
 		}
 	}
-	return nil
+	return true, nil
+}
+
+// complete stamps a 2026-07-28 result with the resultType the revision
+// requires of every result, and names the server in its _meta. No method
+// here asks the client for input, so every result is complete.
+func (s *Server) complete(result any) any {
+	var m map[string]json.RawMessage
+	if b, err := json.Marshal(result); err != nil || json.Unmarshal(b, &m) != nil || m == nil {
+		return result
+	}
+	var meta map[string]any
+	_ = json.Unmarshal(m["_meta"], &meta)
+	if meta == nil {
+		meta = map[string]any{}
+	}
+	meta[metaServerInfo] = s.info()
+	m["_meta"], _ = json.Marshal(meta)
+	m["resultType"] = json.RawMessage(`"complete"`)
+	return m
+}
+
+// info is the server's identity, as serverInfo carries it.
+func (s *Server) info() map[string]any {
+	return map[string]any{"name": "passmcp-server", "version": s.Version}
 }
 
 func (s *Server) dispatch(ctx context.Context, req request) (any, *rpcError) {

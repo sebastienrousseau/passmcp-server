@@ -15,6 +15,8 @@ here with nothing in it is the version rule working.
 
 ## [Unreleased]
 
+## [0.0.11]
+
 ### Added
 
 - **ClusterFuzzLite fuzzes every pull request.** `FuzzServe` and

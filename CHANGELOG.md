@@ -15,6 +15,14 @@ here with nothing in it is the version rule working.
 
 ## [Unreleased]
 
+### Added
+
+- **ClusterFuzzLite fuzzes every pull request.** `FuzzServe` and
+  `FuzzAllowlist`, whose seeds `go test` only replayed, are built with
+  libFuzzer and AddressSanitizer (`.clusterfuzzlite/`) and fuzzed for
+  five minutes per pull request (`cflite_pr.yml`). The actions and the
+  OSS-Fuzz builder image are pinned, and `DEVELOPMENT.md` records them.
+
 ### Fixed
 
 - **A 2026-07-28 request without its `_meta` is refused.** A request

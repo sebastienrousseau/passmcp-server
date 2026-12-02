@@ -41,9 +41,12 @@ The [dev container](.devcontainer/devcontainer.json) has Go at the
 | Licence Headers | `make spdx-check` and `make name-guard` |
 | Markdown & Spelling | `make readme-check`, `markdownlint-cli2 '**/*.md'` and `codespell` |
 | Link Check | `lychee --offline --include-fragments '**/*.md'` |
+| ClusterFuzzLite (pull requests) | not reproducible without the OSS-Fuzz image; `go test ./internal/server` replays the seeds of the targets `.clusterfuzzlite/build.sh` fuzzes |
 | DCO check | `git log --format=%B origin/main.. \| grep Signed-off-by` |
 | Manual (build, and on `main` deploy with `coverage.json`) | `mkdocs build --strict` after `pip install --require-hashes -r docs/requirements.txt`, and `make coverage-json` |
 | OpenSSF Scorecard | not reproducible locally; runs on push to `main` and weekly, and publishes to [scorecard.dev](https://scorecard.dev/viewer/?uri=github.com/sebastienrousseau/passmcp-server) |
+
+ClusterFuzzLite's `build_fuzzers` and `run_fuzzers` actions (pinned to the commit `v1` names) and the OSS-Fuzz `base-builder-go` image (pinned by digest) build and run the fuzz targets in `.clusterfuzzlite/`. They run in CI only and are never linked; the maintainer approved them on 2026-12-02 as the portfolio's fuzzing standard.
 
 `make` with no target runs the gates that need no network, in the order
 they fail fastest.

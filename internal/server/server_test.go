@@ -370,3 +370,19 @@ func TestStatelessResultEnvelope(t *testing.T) {
 		t.Errorf("the tool result changed: %v", got["7"])
 	}
 }
+
+// The catalogue and the discovery result say how long a client may cache
+// them, and for whom (SEP-2549).
+func TestCacheHints(t *testing.T) {
+	s := &Server{Version: "0.0.5", Runner: &fakeRunner{}}
+	got := exchange(t, s,
+		`{"jsonrpc":"2.0","id":1,"method":"server/discover","params":{"_meta":`+statelessMeta+`}}`,
+		`{"jsonrpc":"2.0","id":2,"method":"tools/list","params":{"_meta":`+statelessMeta+`}}`,
+	)
+	for _, id := range []string{"1", "2"} {
+		r, _ := got[id]["result"].(map[string]any)
+		if ttl, ok := r["ttlMs"].(float64); !ok || ttl != float64(catalogTTL.Milliseconds()) || r["cacheScope"] != "public" {
+			t.Errorf("id %s: ttlMs %v, cacheScope %v", id, r["ttlMs"], r["cacheScope"])
+		}
+	}
+}

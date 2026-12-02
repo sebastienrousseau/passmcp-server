@@ -28,6 +28,10 @@ here with nothing in it is the version rule working.
   `"resultType": "complete"`, which the revision requires, and
   `io.modelcontextprotocol/serverInfo` in `_meta`, which it recommends.
   Results on a handshake revision are unchanged.
+- **`tools/list` and `server/discover` carry caching hints.** Both
+  results now state `ttlMs` (one hour) and `cacheScope: "public"`
+  (SEP-2549): they are fixed for the life of the process and the same
+  for every caller, so a client need not fetch them again each session.
 
 ## [0.0.10] — 2026-11-13
 

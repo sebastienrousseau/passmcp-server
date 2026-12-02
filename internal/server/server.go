@@ -20,6 +20,7 @@ import (
 	"io"
 	"slices"
 	"sync"
+	"time"
 
 	"satellion.com/passmcp-server/internal/runner"
 )
@@ -36,6 +37,12 @@ const StatelessVersion = "2026-07-28"
 
 // metaServerInfo is where 2026-07-28 carries the server's identity.
 const metaServerInfo = "io.modelcontextprotocol/serverInfo"
+
+// catalogTTL is how long a client may cache the tool list and the
+// discovery result (SEP-2549). Both are fixed for the life of the process
+// and the same for every caller, so they are public; an hour bounds how
+// long a client keeps them across an upgrade.
+const catalogTTL = time.Hour
 
 // The _meta keys every 2026-07-28 request must carry.
 const (
@@ -217,11 +224,13 @@ func (s *Server) dispatch(ctx context.Context, req request) (any, *rpcError) {
 			"capabilities":      map[string]any{"tools": map[string]any{"listChanged": false}},
 			"instructions":      instructions,
 			"_meta":             map[string]any{metaServerInfo: map[string]any{"name": "passmcp-server", "version": s.Version}},
+			"ttlMs":             catalogTTL.Milliseconds(),
+			"cacheScope":        "public",
 		}, nil
 	case "ping":
 		return map[string]any{}, nil
 	case "tools/list":
-		return map[string]any{"tools": tools()}, nil
+		return map[string]any{"tools": tools(), "ttlMs": catalogTTL.Milliseconds(), "cacheScope": "public"}, nil
 	case "tools/call":
 		var p struct {
 			Name      string          `json:"name"`

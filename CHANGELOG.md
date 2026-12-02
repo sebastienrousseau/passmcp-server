@@ -15,6 +15,32 @@ here with nothing in it is the version rule working.
 
 ## [Unreleased]
 
+### Added
+
+- **ClusterFuzzLite fuzzes every pull request.** `FuzzServe` and
+  `FuzzAllowlist`, whose seeds `go test` only replayed, are built with
+  libFuzzer and AddressSanitizer (`.clusterfuzzlite/`) and fuzzed for
+  five minutes per pull request (`cflite_pr.yml`). The actions and the
+  OSS-Fuzz builder image are pinned, and `DEVELOPMENT.md` records them.
+
+### Fixed
+
+- **A 2026-07-28 request without its `_meta` is refused.** A request
+  whose `params._meta` lacks `io.modelcontextprotocol/protocolVersion` or
+  `io.modelcontextprotocol/clientCapabilities` now gets JSON-RPC -32602
+  instead of an answer that assumed capabilities the client never
+  declared. A connection that opened with `initialize` is on a handshake
+  revision and is unaffected.
+- **Every 2026-07-28 result carries `resultType` and the server's
+  identity.** Results to a 2026-07-28 request now include
+  `"resultType": "complete"`, which the revision requires, and
+  `io.modelcontextprotocol/serverInfo` in `_meta`, which it recommends.
+  Results on a handshake revision are unchanged.
+- **`tools/list` and `server/discover` carry caching hints.** Both
+  results now state `ttlMs` (one hour) and `cacheScope: "public"`
+  (SEP-2549): they are fixed for the life of the process and the same
+  for every caller, so a client need not fetch them again each session.
+
 ## [0.0.10] — 2026-11-13
 
 ### Changed

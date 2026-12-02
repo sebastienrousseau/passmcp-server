@@ -43,6 +43,15 @@ here with nothing in it is the version rule working.
   (SEP-2549): they are fixed for the life of the process and the same
   for every caller, so a client need not fetch them again each session.
 
+### Security
+
+- **Go 1.26.11 is the minimum toolchain**, from 1.26.9. The `go`
+  directive moves so no build resolves a standard library affected by
+  GO-2026-6809 (`crypto/x509`, fixed in 1.26.10) or GO-2026-6859
+  (`net/http`, fixed in 1.26.11). govulncheck found neither reachable
+  from this module under 1.26.9; the floor keeps every build off the
+  affected standard library.
+
 ## [0.0.10] — 2026-11-13
 
 ### Changed

@@ -215,7 +215,16 @@ func TestCheckRefusals(t *testing.T) {
 	}
 }
 
-func signedStatement(t testing.TB) string {
+// seedFatal is the part of testing.TB signedStatement uses. It is not
+// testing.TB itself because FuzzServe passes its *testing.F, and the
+// ClusterFuzzLite builder swaps in a testing.F that does not implement
+// all of testing.TB.
+type seedFatal interface {
+	Helper()
+	Fatal(args ...any)
+}
+
+func signedStatement(t seedFatal) string {
 	t.Helper()
 	target := attestation.Target{Transport: "http", Endpoint: "https://mcp.example.com/mcp"}
 	st := &attestation.Statement{

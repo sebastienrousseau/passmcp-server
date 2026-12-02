@@ -54,8 +54,13 @@ func exchange(t *testing.T, s *Server, lines ...string) map[string]map[string]an
 	return got
 }
 
+// statelessMeta is the _meta a 2026-07-28 client sends with every request.
+const statelessMeta = `{"io.modelcontextprotocol/protocolVersion":"2026-07-28","io.modelcontextprotocol/clientCapabilities":{}}`
+
 func call(name string, args any) string {
-	b, _ := json.Marshal(map[string]any{"jsonrpc": "2.0", "id": 7, "method": "tools/call", "params": map[string]any{"name": name, "arguments": args}})
+	b, _ := json.Marshal(map[string]any{"jsonrpc": "2.0", "id": 7, "method": "tools/call", "params": map[string]any{
+		"name": name, "arguments": args, "_meta": json.RawMessage(statelessMeta),
+	}})
 	return string(b)
 }
 
@@ -120,7 +125,7 @@ func TestProtocolErrors(t *testing.T) {
 	got := exchange(t, s,
 		`not json`,
 		`{"jsonrpc":"1.0","id":2,"method":"ping"}`,
-		`{"jsonrpc":"2.0","id":3,"method":"resources/list"}`,
+		`{"jsonrpc":"2.0","id":3,"method":"resources/list","params":{"_meta":`+statelessMeta+`}}`,
 		`{"jsonrpc":"2.0","id":4,"method":"tools/call","params":{"name":"nope"}}`,
 		`{"jsonrpc":"2.0","id":5,"method":"tools/call","params":"x"}`,
 		``,
@@ -297,8 +302,8 @@ func TestServeStopsWithContext(t *testing.T) {
 func TestStatelessRevision(t *testing.T) {
 	s := &Server{Version: "0.0.5", Runner: &fakeRunner{version: "passmcp 0.0.5"}}
 	got := exchange(t, s,
-		`{"jsonrpc":"2.0","id":1,"method":"server/discover","params":{"_meta":{"io.modelcontextprotocol/protocolVersion":"2026-07-28"}}}`,
-		`{"jsonrpc":"2.0","id":7,"method":"tools/call","params":{"name":"passmcp_version","arguments":{},"_meta":{"io.modelcontextprotocol/protocolVersion":"2026-07-28"}}}`,
+		`{"jsonrpc":"2.0","id":1,"method":"server/discover","params":{"_meta":`+statelessMeta+`}}`,
+		call("passmcp_version", map[string]any{}),
 	)
 	d := got["1"]["result"].(map[string]any)
 	versions := d["supportedVersions"].([]any)
@@ -311,5 +316,32 @@ func TestStatelessRevision(t *testing.T) {
 	}
 	if _, isErr, _ := resultOf(t, got["7"]); isErr {
 		t.Errorf("a tool call without initialize failed: %v", got["7"])
+	}
+}
+
+// On 2026-07-28 every request carries its protocol version and the
+// client's capabilities in params._meta; one missing either is malformed
+// and gets -32602. A connection that opened with initialize is on a
+// handshake revision, where neither is sent.
+func TestStatelessMetaRequired(t *testing.T) {
+	s := &Server{Version: "0.0.5", Runner: &fakeRunner{}}
+	got := exchange(t, s,
+		`{"jsonrpc":"2.0","id":1,"method":"tools/list"}`,
+		`{"jsonrpc":"2.0","id":2,"method":"tools/list","params":{"_meta":{"io.modelcontextprotocol/protocolVersion":"2026-07-28"}}}`,
+		`{"jsonrpc":"2.0","id":3,"method":"server/discover","params":{"_meta":{"io.modelcontextprotocol/clientCapabilities":{}}}}`,
+		`{"jsonrpc":"2.0","id":4,"method":"tools/list","params":{"_meta":`+statelessMeta+`}}`,
+		`{"jsonrpc":"2.0","id":5,"method":"no/such","params":{"_meta":`+statelessMeta+`}}`,
+	)
+	for _, id := range []string{"1", "2", "3"} {
+		e, ok := got[id]["error"].(map[string]any)
+		if !ok || e["code"].(float64) != codeInvalidParams {
+			t.Errorf("id %s: %v, want -32602", id, got[id])
+		}
+	}
+	if _, ok := got["4"]["result"]; !ok {
+		t.Errorf("a complete _meta was refused: %v", got["4"])
+	}
+	if e, _ := got["5"]["error"].(map[string]any); e == nil || e["code"].(float64) != codeNoMethod {
+		t.Errorf("unknown method: %v", got["5"])
 	}
 }

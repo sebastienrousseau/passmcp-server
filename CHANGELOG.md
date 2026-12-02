@@ -15,6 +15,15 @@ here with nothing in it is the version rule working.
 
 ## [Unreleased]
 
+### Fixed
+
+- **A 2026-07-28 request without its `_meta` is refused.** A request
+  whose `params._meta` lacks `io.modelcontextprotocol/protocolVersion` or
+  `io.modelcontextprotocol/clientCapabilities` now gets JSON-RPC -32602
+  instead of an answer that assumed capabilities the client never
+  declared. A connection that opened with `initialize` is on a handshake
+  revision and is unaffected.
+
 ## [0.0.10] — 2026-11-13
 
 ### Changed

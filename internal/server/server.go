@@ -26,8 +26,8 @@ import (
 
 // ProtocolVersions are the handshake revisions this server speaks, newest
 // first. The 2026-07-28 revision has no handshake: a client on it calls
-// server/discover instead and sends its context with every request, which
-// this server needs nothing from.
+// server/discover instead and sends its protocol version and capabilities
+// in every request's _meta.
 var ProtocolVersions = []string{"2025-11-25", "2025-06-18", "2025-03-26"}
 
 // StatelessVersion is the revision that replaced initialize with
@@ -36,6 +36,12 @@ const StatelessVersion = "2026-07-28"
 
 // metaServerInfo is where 2026-07-28 carries the server's identity.
 const metaServerInfo = "io.modelcontextprotocol/serverInfo"
+
+// The _meta keys every 2026-07-28 request must carry.
+const (
+	metaProtocolVersion    = "io.modelcontextprotocol/protocolVersion"
+	metaClientCapabilities = "io.modelcontextprotocol/clientCapabilities"
+)
 
 // Server answers MCP requests.
 type Server struct {
@@ -48,6 +54,9 @@ type Server struct {
 
 	mu  sync.Mutex
 	out io.Writer
+	// handshook is set once initialize is answered: the connection is on a
+	// handshake revision, whose requests carry no _meta.
+	handshook bool
 }
 
 type request struct {
@@ -85,7 +94,7 @@ const maxLine = 4 << 20
 // out. Requests are answered in turn; a passmcp run can take a minute, and a
 // client that wants two at once can start two servers.
 func (s *Server) Serve(ctx context.Context, in io.Reader, out io.Writer) error {
-	s.out = out
+	s.out, s.handshook = out, false
 	sc := bufio.NewScanner(in)
 	sc.Buffer(make([]byte, 0, 64<<10), maxLine)
 	for sc.Scan() {
@@ -119,12 +128,40 @@ func (s *Server) handle(ctx context.Context, line []byte) {
 	if len(req.ID) == 0 {
 		return // a notification; none needs an answer
 	}
+	if rerr := s.checkMeta(req); rerr != nil {
+		s.send(response{JSONRPC: "2.0", ID: req.ID, Error: rerr})
+		return
+	}
 	result, rerr := s.dispatch(ctx, req)
 	if rerr != nil {
 		s.send(response{JSONRPC: "2.0", ID: req.ID, Error: rerr})
 		return
 	}
 	s.send(response{JSONRPC: "2.0", ID: req.ID, Result: result})
+}
+
+// checkMeta refuses a 2026-07-28 request whose _meta lacks the protocol
+// version or the client's capabilities: the revision makes it malformed,
+// and answering it would assume capabilities the client never declared.
+// initialize, and a request without a protocol version on a connection
+// that opened with initialize, are on a handshake revision and carry none.
+func (s *Server) checkMeta(req request) *rpcError {
+	if req.Method == "initialize" {
+		return nil
+	}
+	var p struct {
+		Meta map[string]json.RawMessage `json:"_meta"`
+	}
+	_ = json.Unmarshal(req.Params, &p)
+	if _, ok := p.Meta[metaProtocolVersion]; s.handshook && !ok {
+		return nil
+	}
+	for _, key := range []string{metaProtocolVersion, metaClientCapabilities} {
+		if v, ok := p.Meta[key]; !ok || string(v) == "null" {
+			return &rpcError{codeInvalidParams, "params._meta has no " + key + ", which every " + StatelessVersion + " request carries"}
+		}
+	}
+	return nil
 }
 
 func (s *Server) dispatch(ctx context.Context, req request) (any, *rpcError) {
@@ -138,6 +175,7 @@ func (s *Server) dispatch(ctx context.Context, req request) (any, *rpcError) {
 		if slices.Contains(ProtocolVersions, p.ProtocolVersion) {
 			version = p.ProtocolVersion
 		}
+		s.handshook = true
 		return map[string]any{
 			"protocolVersion": version,
 			"capabilities":    map[string]any{"tools": map[string]any{"listChanged": false}},

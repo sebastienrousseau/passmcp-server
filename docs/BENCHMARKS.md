@@ -1,4 +1,4 @@
-<!-- SPDX-FileCopyrightText: 2026 Sebastien Rousseau <sebastian.rousseau@gmail.com> -->
+<!-- SPDX-FileCopyrightText: 2026 Sebastien Rousseau <sebastienrousseau@users.noreply.github.com> -->
 <!-- SPDX-License-Identifier: GPL-3.0-only -->
 
 # Benchmarks
@@ -29,7 +29,7 @@ Both binaries are built from source, then timed with
 [hyperfine](https://github.com/sharkdp/hyperfine):
 
 ```sh
-GOBIN="$PWD/build/bench" go install satellion.com/passmcp/cmd/passmcp@v0.0.10
+GOBIN="$PWD/build/bench" go install satellion.com/passmcp/cmd/passmcp@v0.0.11
 CGO_ENABLED=0 go build -trimpath -o build/bench/passmcp-server ./cmd/passmcp-server
 
 printf '%s\n' \

@@ -1,4 +1,4 @@
-<!-- SPDX-FileCopyrightText: 2026 Sebastien Rousseau <sebastian.rousseau@gmail.com> -->
+<!-- SPDX-FileCopyrightText: 2026 Sebastien Rousseau <sebastienrousseau@users.noreply.github.com> -->
 <!-- SPDX-License-Identifier: GPL-3.0-only -->
 
 # passmcp-server documentation
@@ -13,6 +13,7 @@ passmcp, the MCP server diagnostic, as read-only MCP tools over stdio.
 | [COMPARISON.md](COMPARISON.md) | passmcp-server beside the other ways to run passmcp |
 | [BENCHMARKS.md](BENCHMARKS.md) | What the server adds to a run, and how it was measured |
 | [publishing.md](publishing.md) | Publishing the MCP Registry listing after a release |
+| [Release 0.0.11](releases/v0.0.11.md) | The highlights of the 0.0.11 release |
 | [Release 0.0.10](releases/v0.0.10.md) | The highlights of the 0.0.10 release |
 | [Release 0.0.9](releases/v0.0.9.md) | The highlights of the 0.0.9 release |
 | [Release 0.0.8](releases/v0.0.8.md) | The highlights of the 0.0.8 release |

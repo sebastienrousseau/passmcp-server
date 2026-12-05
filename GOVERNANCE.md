@@ -1,4 +1,4 @@
-<!-- SPDX-FileCopyrightText: 2026 Sebastien Rousseau <sebastian.rousseau@gmail.com> -->
+<!-- SPDX-FileCopyrightText: 2026 Sebastien Rousseau <sebastienrousseau@users.noreply.github.com> -->
 <!-- SPDX-License-Identifier: GPL-3.0-only -->
 
 # Governance
@@ -9,7 +9,7 @@ at passmcp's for the rest.
 
 ## Roles
 
-**Maintainer:** Sebastien Rousseau (<sebastian.rousseau@gmail.com>,
+**Maintainer:** Sebastien Rousseau (<sebastienrousseau@users.noreply.github.com>,
 GitHub `@sebastienrousseau`), with commit access, responsible for the
 server's safety defaults, its releases, its registry listing and its
 security response.

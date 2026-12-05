@@ -1,4 +1,4 @@
-<!-- SPDX-FileCopyrightText: 2026 Sebastien Rousseau <sebastian.rousseau@gmail.com> -->
+<!-- SPDX-FileCopyrightText: 2026 Sebastien Rousseau <sebastienrousseau@users.noreply.github.com> -->
 <!-- SPDX-License-Identifier: GPL-3.0-only -->
 
 # Development
@@ -12,7 +12,7 @@ file.
 
 | Tool | Version | Why |
 |---|---|---|
-| Go | 1.26.9 or later, the `go` directive in `go.mod` | `GOTOOLCHAIN=auto` downloads it; CI tests on that version and on latest stable |
+| Go | 1.26.11 or later, the `go` directive in `go.mod` | `GOTOOLCHAIN=auto` downloads it; CI tests on that version and on latest stable |
 | make | any | Task runner for everything below |
 | passmcp | the version in `CHANGELOG.md` | `passmcp_check` runs it; `go install satellion.com/passmcp/cmd/passmcp@vX.Y.Z` |
 

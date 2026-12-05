@@ -15,7 +15,7 @@ here with nothing in it is the version rule working.
 
 ## [Unreleased]
 
-## [0.0.11] — 2026-12-05
+## [0.0.11] — 2026-12-03
 
 ### Added
 

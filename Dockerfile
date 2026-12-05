@@ -16,8 +16,8 @@
 # scripts/verify-release-versions.sh refuses a release where it and the
 # tag disagree; move it and the digest together. To resolve the digest:
 #   docker buildx imagetools inspect ghcr.io/sebastienrousseau/passmcp:<version>
-ARG PASSMCP_VERSION=0.0.10
-FROM ghcr.io/sebastienrousseau/passmcp@sha256:161d1d5773ecb768db95e14f8e70cce4cf58a84b8a723db16da11d629cf15fe1
+ARG PASSMCP_VERSION=0.0.11
+FROM ghcr.io/sebastienrousseau/passmcp@sha256:b1cf3f4b22d2d684dab84168d3d59bfea1c8a208f895c1854770db5fe3b1dac9
 
 ARG PASSMCP_VERSION
 ARG TARGETPLATFORM

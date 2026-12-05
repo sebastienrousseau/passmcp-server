@@ -15,7 +15,7 @@ here with nothing in it is the version rule working.
 
 ## [Unreleased]
 
-## [0.0.11]
+## [0.0.11] — 2026-12-05
 
 ### Added
 
@@ -24,6 +24,10 @@ here with nothing in it is the version rule working.
   libFuzzer and AddressSanitizer (`.clusterfuzzlite/`) and fuzzed for
   five minutes per pull request (`cflite_pr.yml`). The actions and the
   OSS-Fuzz builder image are pinned, and `DEVELOPMENT.md` records them.
+
+### Changed
+
+- **In lockstep with passmcp 0.0.11.** The image builds on `ghcr.io/sebastienrousseau/passmcp@sha256:b1cf3f4b22d2d684dab84168d3d59bfea1c8a208f895c1854770db5fe3b1dac9`, the multi-arch image passmcp's release published for 0.0.11, and every install line and the registry listing name the release. Written by the sync workflow for passmcp's release; passmcp's own changelog says what changed in the diagnostic.
 
 ### Fixed
 
@@ -260,7 +264,8 @@ The first release.
   attestation about one, from inside the editor. The tools are read-only,
   the targets allowlisted, and no credential is ever sent.
 
-[Unreleased]: https://github.com/sebastienrousseau/passmcp-server/compare/v0.0.10...HEAD
+[Unreleased]: https://github.com/sebastienrousseau/passmcp-server/compare/v0.0.11...HEAD
+[0.0.11]: https://github.com/sebastienrousseau/passmcp-server/releases/tag/v0.0.11
 [0.0.10]: https://github.com/sebastienrousseau/passmcp-server/releases/tag/v0.0.10
 [0.0.9]: https://github.com/sebastienrousseau/passmcp-server/releases/tag/v0.0.9
 [0.0.8]: https://github.com/sebastienrousseau/passmcp-server/releases/tag/v0.0.8
